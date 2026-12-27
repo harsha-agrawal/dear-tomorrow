@@ -1,0 +1,4 @@
+# Cloudflare Pages configuration (static frontend). No Workers are required for the core experience.
+name = "dear-tomorrow"
+pages_build_output_dir = "dist"
+compatibility_date = "2025-01-01"

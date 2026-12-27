@@ -1,0 +1,13 @@
+node_modules
+dist
+dist-preview
+.env
+.env.local
+.wrangler
+*.log
+
+docs/.video/
+.DS_Store
+*.local
+!.env.example
+dist-mock

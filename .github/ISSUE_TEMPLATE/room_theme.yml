@@ -1,0 +1,25 @@
+name: Room theme
+description: Propose a new atmosphere or seasonal look for the room
+labels: [theme, good first issue]
+body:
+  - type: input
+    id: name
+    attributes: { label: Name, placeholder: "Monsoon evening" }
+    validations: { required: true }
+  - type: textarea
+    id: mood
+    attributes:
+      label: Mood and time of day
+      description: What does the light feel like? What is outside the window?
+    validations: { required: true }
+  - type: textarea
+    id: palette
+    attributes:
+      label: Palette
+      description: "CSS variables if you have them (see html[data-atmos] blocks in src/styles/app.css), or hex colours with roles: wall, floor, desk, sky, light."
+  - type: checkboxes
+    id: contrast
+    attributes:
+      label: Accessibility
+      options:
+        - label: Text stays readable (WCAG AA) on the wall and desk colours.

@@ -1,0 +1,51 @@
+# Deploys to Cloudflare Pages on every push to main.
+#
+# This workflow only runs if you add two repository secrets:
+#   CLOUDFLARE_API_TOKEN   (Account > Cloudflare Pages > Edit)
+#   CLOUDFLARE_ACCOUNT_ID
+# Prefer the simpler route? Connect the repository in the Cloudflare dashboard
+# (Workers & Pages > Create > Pages > Connect to Git) and delete this file.
+# See docs/DEPLOY.md.
+name: Deploy to Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Check for Cloudflare secrets
+        if: env.CF_TOKEN == ''
+        run: echo "CLOUDFLARE_API_TOKEN is not set, so nothing was deployed. See docs/DEPLOY.md."
+      - uses: actions/checkout@v4
+        if: env.CF_TOKEN != ''
+      - uses: actions/setup-node@v4
+        if: env.CF_TOKEN != ''
+        with:
+          node-version: 22
+          cache: npm
+      - if: env.CF_TOKEN != ''
+        run: npm ci
+      - if: env.CF_TOKEN != ''
+        run: npm run build
+        env:
+          VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+      - name: Publish
+        if: env.CF_TOKEN != ''
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=dear-tomorrow --branch=main

@@ -1,0 +1,28 @@
+name: Bug report
+description: Something broke or felt wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: And what did you expect instead?
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open the Foggy Window\n2. ..."
+  - type: input
+    id: env
+    attributes:
+      label: Browser and device
+      placeholder: "Safari 19 on iPhone 16, Chrome 140 on Windows"
+    validations: { required: true }
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I have not pasted private writing, photos or a backup file into this issue.
+          required: true

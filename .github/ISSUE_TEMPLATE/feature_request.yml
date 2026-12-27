@@ -1,0 +1,22 @@
+name: Feature idea
+description: A room, ritual or interaction you wish existed
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What would someone do, and how should it feel?
+    validations: { required: true }
+  - type: dropdown
+    id: cost
+    attributes:
+      label: Does it need a server?
+      description: The project's rule is zero cost by default. Server features must stay optional.
+      options: ["No, it runs in the browser", "Yes, optional Supabase", "Not sure"]
+    validations: { required: true }
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Privacy
+      description: What personal data would it touch, and how is it kept private?

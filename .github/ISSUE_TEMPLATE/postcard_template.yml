@@ -1,0 +1,23 @@
+name: Postcard or receipt template
+description: New places, messages, scenes or receipt items
+labels: [content, good first issue]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What are you adding?
+      options: [Postcard places, Postcard messages, Postcard scene, Receipt items, Diary or camera prompts]
+    validations: { required: true }
+  - type: textarea
+    id: content
+    attributes:
+      label: Your additions
+      description: "Keep it gentle and specific. Messages use {name} and {place}. Data lives in src/content/."
+    validations: { required: true }
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Rights
+      options:
+        - label: I wrote this myself (or it is public domain / CC0) and I am happy for it to be MIT licensed.
+          required: true
