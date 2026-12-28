@@ -112,7 +112,12 @@ export class Mixer {
     this.master = ctx.createGain()
     this.master.gain.value = 0.8
     const comp = ctx.createDynamicsCompressor()
-    this.master.connect(comp).connect(ctx.destination)
+    // take the sharp top off everything, so nothing hisses
+    const warm = ctx.createBiquadFilter()
+    warm.type = 'lowpass'
+    warm.frequency.value = 4200
+    warm.Q.value = 0.5
+    this.master.connect(warm).connect(comp).connect(ctx.destination)
     for (const l of LAYERS) {
       const g = ctx.createGain()
       g.gain.value = 0
@@ -135,8 +140,13 @@ export class Mixer {
       o.start()
       this.sources.push(o)
     }
-    // rain: bright noise with a soft body
-    this.noise('white').connect(f('highpass', 900)).connect(f('lowpass', 8000)).connect(this.gains.rain)
+    // rain: a low, soft wash that comes and goes; the drops are scheduled below. Bright noise here sounds like static.
+    {
+      const g = ctx.createGain()
+      g.gain.value = 0.6
+      lfo(0.07, 0.12, g.gain)
+      this.noise('pink').connect(f('highpass', 110)).connect(f('lowpass', 620, 0.5)).connect(f('lowpass', 1100, 0.5)).connect(g).connect(this.gains.rain)
+    }
     // ocean: brown noise swelling slowly
     {
       const g = ctx.createGain()
@@ -151,7 +161,7 @@ export class Mixer {
       const g = ctx.createGain()
       g.gain.value = 0.7
       lfo(0.3, 0.2, g.gain)
-      this.noise('pink').connect(f('bandpass', 900, 0.6)).connect(g).connect(this.gains.cafe)
+      this.noise('pink').connect(f('bandpass', 480, 0.7)).connect(f('lowpass', 1200, 0.5)).connect(g).connect(this.gains.cafe)
     }
     // train: rumble, clacks scheduled below
     this.noise('brown').connect(f('lowpass', 180)).connect(this.gains.train)
@@ -160,7 +170,7 @@ export class Mixer {
       const g = ctx.createGain()
       g.gain.value = 0.35
       lfo(0.11, 0.2, g.gain)
-      this.noise('white').connect(f('bandpass', 3200, 0.5)).connect(g).connect(this.gains.forest)
+      this.noise('pink').connect(f('highpass', 160)).connect(f('lowpass', 700, 0.5)).connect(f('lowpass', 1300, 0.5)).connect(g).connect(this.gains.forest)
     }
     this.schedule()
   }
@@ -205,16 +215,23 @@ export class Mixer {
   }
 
   private schedule() {
+    // single raindrops: short, round and quiet
     this.every(() => {
-      if (this.levels.fire > 0.02) this.burst('fire', 1800 + Math.random() * 3000, 1.2, 0.03 + Math.random() * 0.05, 0.5 + Math.random() * 0.5)
+      if (this.levels.rain > 0.02) {
+        const f = 650 + Math.random() * 900
+        this.tone('rain', f, f * 0.6, 0.05 + Math.random() * 0.06, 0.02 + Math.random() * 0.05)
+      }
+    }, 50, 260)
+    this.every(() => {
+      if (this.levels.fire > 0.02) this.burst('fire', 800 + Math.random() * 1400, 1.2, 0.03 + Math.random() * 0.05, 0.3 + Math.random() * 0.4)
     }, 140, 700)
     this.every(() => {
-      if (this.levels.cafe > 0.02) this.tone('cafe', 2400 + Math.random() * 600, 2300, 0.25, 0.05)
+      if (this.levels.cafe > 0.02) this.tone('cafe', 1700 + Math.random() * 500, 1650, 0.25, 0.03)
     }, 4000, 11000)
     this.every(() => {
       if (this.levels.train > 0.02) {
-        this.burst('train', 900, 2, 0.06, 0.8)
-        window.setTimeout(() => this.burst('train', 700, 2, 0.06, 0.6), 130)
+        this.burst('train', 520, 1.5, 0.08, 0.6)
+        window.setTimeout(() => this.burst('train', 420, 1.5, 0.08, 0.45), 130)
       }
     }, 640, 640)
     this.every(() => {
