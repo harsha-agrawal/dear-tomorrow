@@ -65,6 +65,18 @@ describe('the cloud client', async () => {
     expect(cloud.getSession()).toBeNull()
   })
 
+  it('stays signed in when a token refresh hits a temporary server error, and signs out when it is refused', async () => {
+    const signInReply = { access_token: 'tok', refresh_token: 'ref', expires_in: 1, user: { id: 'u1', email: 'a@b.co' } }
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify(signInReply), { status: 200 }))
+    await cloud.signIn('a@b.co', 'password1')
+    vi.stubGlobal('fetch', async () => new Response('', { status: 503 }))
+    await expect(cloud.pullSnapshot()).rejects.toThrow()
+    expect(cloud.getSession()?.user.id).toBe('u1')
+    vi.stubGlobal('fetch', async () => new Response('{}', { status: 400 }))
+    await expect(cloud.pullSnapshot()).rejects.toThrow('expired')
+    expect(cloud.getSession()).toBeNull()
+  })
+
   it('turns a bad password into a plain sentence', async () => {
     vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ error_description: 'Invalid login credentials' }), { status: 400 }))
     await expect(cloud.signIn('a@b.co', 'wrongpass')).rejects.toThrow('That email and password do not match.')

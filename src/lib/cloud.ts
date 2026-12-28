@@ -117,6 +117,8 @@ async function fresh(): Promise<Session> {
   if (!s) throw new CloudError('You are not signed in.', 401)
   if (s.expires_at - 60 > Date.now() / 1000) return s
   const res = await call('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: s.refresh_token }) })
+  // A busy or failing server is temporary: keep the sign-in and try again later.
+  if (res.status === 429 || res.status >= 500) return fail(res)
   if (!res.ok) {
     setSession(null)
     throw new CloudError('Your sign-in expired. Please sign in again.', 401)
