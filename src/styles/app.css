@@ -8,7 +8,9 @@
   --paper: #f5efe6;
   --linen: #d8c8b6;
   --sage: #929c83;
-  --rose: #b47b74;
+  --rose: #b47b74; /* decoration only: too pale for words */
+  --rose-ink: #84433c; /* rose for words on paper */
+  --rose-deep: #96544d; /* rose behind white words */
   --dusk: #3c4a59;
   --ink: #49382f;
   --midnight: #19232f;
@@ -30,7 +32,7 @@
   --light: rgba(255, 233, 184, 0.55);
   --desk: #cdb89d;
   --desk-2: #b9a285;
-  --on-desk: #3b2e26;
+  --on-desk: #2b201a;
   --lamp: 0;
   --tint: rgba(255, 226, 160, 0);
 
@@ -46,9 +48,9 @@ html[data-atmos='rain'] {
   --wall-2: #bfb9ae;
   --floor: #9d8a77;
   --light: rgba(215, 226, 232, 0.45);
-  --desk: #a3aaa9;
-  --desk-2: #8d9695;
-  --on-desk: #26302f;
+  --desk: #aab1b0;
+  --desk-2: #9aa3a2;
+  --on-desk: #161e1d;
   --lamp: 0.25;
   --tint: rgba(80, 100, 120, 0.12);
 }
@@ -61,18 +63,18 @@ html[data-atmos='golden'] {
   --light: rgba(255, 190, 110, 0.6);
   --desk: #c99a6b;
   --desk-2: #b5834f;
-  --on-desk: #3a2515;
+  --on-desk: #25150a;
   --lamp: 0.15;
   --tint: rgba(255, 150, 60, 0.14);
 }
 html[data-atmos='blue'] {
   --sky-a: #5c6f95;
   --sky-b: #d29a86;
-  --wall: #8c8fa0;
-  --wall-2: #767a8e;
+  --wall: #666a80;
+  --wall-2: #585c72;
   --floor: #5b5560;
   --light: rgba(140, 170, 230, 0.35);
-  --desk: #4a566b;
+  --desk: #434f63;
   --desk-2: #3c4658;
   --on-desk: #ece4d8;
   --lamp: 0.7;
@@ -155,7 +157,6 @@ body::after {
   font-size: 0.72rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  opacity: 0.7;
 }
 .display {
   font-family: var(--f-serif);
@@ -178,13 +179,16 @@ h3 {
   line-height: 1.35;
 }
 .muted {
-  opacity: 0.72;
+  opacity: 0.88;
 }
 .note {
   font-family: var(--f-hand);
   font-size: 1.35rem;
   line-height: 1.15;
-  color: var(--rose);
+  color: inherit; /* on the desk it must follow the theme; rose is only readable on paper */
+}
+:where(.paper, .index-card) .note {
+  color: var(--rose-ink);
 }
 
 /* ------------------------------------------------------------------
@@ -307,11 +311,11 @@ h3 {
   cursor: not-allowed;
 }
 .btn.rose {
-  background: var(--rose);
+  background: var(--rose-deep);
   color: #fff8f1;
 }
 .btn.rose:hover:not(:disabled) {
-  background: #a46d66;
+  background: #84473f;
 }
 .btn.line {
   background: transparent;
@@ -398,7 +402,7 @@ textarea.field {
 .page {
   min-height: 100svh;
   padding: calc(var(--safe-t) + 4.2rem) max(1rem, var(--safe-r)) calc(var(--safe-b) + 3rem) max(1rem, var(--safe-l));
-  background: radial-gradient(120% 80% at 50% 0%, rgba(255, 244, 220, 0.25), transparent 60%), radial-gradient(90% 60% at 50% 110%, rgba(0, 0, 0, 0.22), transparent 70%), linear-gradient(180deg, var(--desk), var(--desk-2));
+  background: radial-gradient(120% 80% at 50% 0%, rgba(255, 244, 220, 0.25), transparent 60%), radial-gradient(90% 60% at 50% 110%, rgba(0, 0, 0, 0.06), transparent 70%), linear-gradient(180deg, var(--desk), var(--desk-2));
   color: var(--on-desk);
   position: relative;
 }
@@ -547,11 +551,11 @@ textarea.field {
 .index-card a small {
   font-family: var(--f-hand);
   font-size: 1.1rem;
-  color: var(--rose);
+  color: var(--rose-ink);
 }
 .index-card a:hover,
 .index-card a[aria-current='page'] {
-  color: var(--rose);
+  color: var(--rose-ink);
 }
 
 .invite {
@@ -563,7 +567,6 @@ textarea.field {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  opacity: 0.95;
 }
 
 .toast {

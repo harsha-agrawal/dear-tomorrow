@@ -107,7 +107,7 @@ export default function Sky() {
   }
 
   return (
-    <Page onDark>
+    <Page>
       <p className="eyebrow">Your sky</p>
       <h1 className="display page-title">Release a wish. It stays up.</h1>
       <p className="lede">Each lantern is something you hope for. This sky is private to this device. Tap a lantern to read it.</p>

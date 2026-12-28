@@ -112,7 +112,8 @@ export default function Room() {
         <WindowView style={pct(365, 790, 307, 60)} />
 
         <Link to="/board" className="spot" style={pct(11, 474, 184, 310)} aria-label="Your vision board">
-          {latest && <img className="pic-thumb" src={latest.thumb} alt="Your vision board" />}
+          {latest && <img className="pic-thumb" src={latest.thumb} alt="" />}
+          <span className="spot-name" aria-hidden="true">Vision board</span>
         </Link>
 
         <WallPicture style={{ position: 'absolute', ...pct(812, 497, 116, 165), opacity: profile.wallPhoto ? 1 : 0 }} />

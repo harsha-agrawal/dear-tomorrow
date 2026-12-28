@@ -106,7 +106,7 @@ export default function Radio() {
           </button>
           {on && <span className="note">On air{station ? `: ${STATIONS.find((s) => s.id === station)?.name}` : ''}</span>}
         </div>
-        {err && <p role="alert" className="note" style={{ color: 'var(--rose)' }}>{err}</p>}
+        {err && <p role="alert" className="note">{err}</p>}
 
         <h2 className="eyebrow" style={{ marginTop: '1.4rem' }}>Stations</h2>
         <div className="chips">
@@ -136,7 +136,7 @@ export default function Radio() {
             {talking ? 'Stop' : 'Hear your host'}
           </button>
         </div>
-        {speakMsg && <p className="note" role="alert" style={{ color: 'var(--rose)' }}>{speakMsg}</p>}
+        {speakMsg && <p className="note" role="alert">{speakMsg}</p>}
         {lines.length > 0 && <p className="hand" style={{ fontSize: '1.35rem', lineHeight: 1.3 }}>{lines.join(' ')}</p>}
         {lines.length > 0 && profile && <p className="note">For {profile.name}{profile.dreams[0] ? `, who wants: ${profile.dreams[0]}` : ''}.</p>}
       </div>

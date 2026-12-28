@@ -148,7 +148,7 @@ export default function Camera() {
             </label>
           </div>
         )}
-        {err && <p role="alert" className="note" style={{ color: 'var(--rose)' }}>{err}</p>}
+        {err && <p role="alert" className="note">{err}</p>}
         <p className="note">The camera only turns on when you press the button. Photos are shrunk and saved in this browser, and never uploaded.</p>
       </div>
 

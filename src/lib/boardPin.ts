@@ -1,4 +1,5 @@
 import { FabricImage, IText, StaticCanvas } from 'fabric'
+import './boardMeta' // keeps each thing's details when the board is saved again
 import { dbAll, dbPut } from './db'
 import { uid } from './rng'
 import type { Board } from './types'

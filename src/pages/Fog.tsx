@@ -249,7 +249,7 @@ export default function Fog() {
   }
 
   return (
-    <Page narrow onDark>
+    <Page narrow>
       <p className="eyebrow">The Foggy Window</p>
       <h1 className="display page-title">Write it on the glass. Then let it go.</h1>
       <p className="lede">Whatever you type is drawn into the fog and then fogs over. It is never saved, sent or logged. You can also drag a finger across the glass.</p>

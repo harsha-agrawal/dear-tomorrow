@@ -227,7 +227,7 @@ html[data-atmos='blue'] .landing, html[data-atmos='midnight'] .landing { color: 
   font-style: italic;
   font-weight: 500;
   letter-spacing: 0.01em;
-  opacity: 0.85;
+  opacity: 1;
 }
 .l-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; }
 
@@ -254,7 +254,7 @@ html[data-atmos='blue'] .landing, html[data-atmos='midnight'] .landing { color: 
 .sheet-sign { font-size: 1.7rem; margin-top: 1rem; }
 .sheet-cta { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.2rem; }
 
-.site-links.on-landing { color: inherit; opacity: .8; position: absolute; inset: auto 0 0 0; z-index: 8; }
+.site-links.on-landing { color: var(--on-desk); background: var(--desk); padding: 0.7rem 1rem calc(0.7rem + var(--safe-b)); position: absolute; inset: auto 0 0 0; z-index: 8; }
 
 @media (max-width: 700px) {
   .l-window { width: 82vw; height: 34%; top: 30%; }

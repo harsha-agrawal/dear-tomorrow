@@ -1,4 +1,5 @@
-import { FabricImage, IText, Line, StaticCanvas, Textbox } from 'fabric'
+import { FabricImage, IText, StaticCanvas, Textbox } from 'fabric'
+import type { Fix, Meta } from './boardMeta'
 import { dbAll } from './db'
 import { loadImage } from './image'
 import { hash, mulberry } from './rng'
@@ -67,7 +68,7 @@ function cover(g: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y:
 }
 
 /** A polaroid: paper frame, a faintly warm photo, handwriting underneath and a soft shadow, as one transparent image. */
-export async function polaroid(src: string, caption: string, w: number, ink = '#3a2d27'): Promise<{ url: string; w: number; h: number }> {
+export async function polaroid(src: string, caption: string, w: number, ink = '#3a2d27', fix: Fix = 'none'): Promise<{ url: string; w: number; h: number }> {
   const img = await loadImage(src)
   const pad = Math.round(w * 0.06)
   const ph = Math.round(w - pad * 2)
@@ -105,18 +106,58 @@ export async function polaroid(src: string, caption: string, w: number, ink = '#
   g.strokeStyle = 'rgba(60,40,20,.25)'
   g.lineWidth = 1.5
   g.strokeRect(px, py, ph, ph)
-  if (caption) {
-    g.fillStyle = ink
-    let size = Math.round(w * 0.12)
-    g.font = `${size}px Caveat, cursive`
-    while (g.measureText(caption).width > w - pad * 2 && size > 18) {
-      size -= 2
-      g.font = `${size}px Caveat, cursive`
-    }
-    g.textAlign = 'center'
-    g.fillText(caption.slice(0, 42), m + w / 2, py + ph + bottom * 0.62)
+  writeCaption(g, caption, w, ink)
+  if (fix === 'tape') {
+    g.save()
+    g.translate(m + w / 2, m + 2)
+    g.rotate(-0.05)
+    g.fillStyle = 'rgba(214,186,140,.88)'
+    g.fillRect(-w * 0.25, -17, w * 0.5, 34)
+    g.restore()
+  } else if (fix === 'pin') {
+    const k = w / 250 // drawn for a 250 wide picture
+    g.drawImage(await loadImage(pinImage()), m + w / 2 - 26 * k, m - 22 * k, 52 * k, 60 * k)
   }
-  return { url: c.toDataURL('image/png'), w: c.width, h: c.height }
+  return { url: smallUrl(c), w: c.width, h: c.height }
+}
+
+/** WebP keeps the see-through edges at a fraction of the size, which matters for cloud save. Older Safari falls back to PNG. */
+function smallUrl(c: HTMLCanvasElement): string {
+  const u = c.toDataURL('image/webp', 0.88)
+  return u.startsWith('data:image/webp') ? u : c.toDataURL('image/png')
+}
+
+function writeCaption(g: CanvasRenderingContext2D, caption: string, w: number, ink: string) {
+  if (!caption) return
+  const pad = Math.round(w * 0.06)
+  const text = caption.slice(0, 42)
+  g.fillStyle = ink
+  let size = Math.round(w * 0.12)
+  g.font = `${size}px Caveat, cursive`
+  while (g.measureText(text).width > w - pad * 2 && size > w * 0.06) {
+    size -= 1
+    g.font = `${size}px Caveat, cursive`
+  }
+  g.textAlign = 'center'
+  g.fillText(text, 36 + w / 2, 36 + pad + Math.round(w - pad * 2) + Math.round(w * 0.27) * 0.62)
+}
+
+/** New words under an existing polaroid. Only the white strip is repainted, so the photo keeps its quality. */
+export async function recaption(src: string, caption: string): Promise<string> {
+  await fonts()
+  const img = await loadImage(src)
+  const c = document.createElement('canvas')
+  c.width = img.width
+  c.height = img.height
+  const g = c.getContext('2d')!
+  g.drawImage(img, 0, 0)
+  const w = img.width - 72
+  const pad = Math.round(w * 0.06)
+  const top = 36 + pad + Math.round(w - pad * 2) + 2
+  g.fillStyle = '#fbf8f1'
+  g.fillRect(37, top, w - 2, img.height - 37 - top)
+  writeCaption(g, caption, w, '#3a2d27')
+  return smallUrl(c)
 }
 
 function corkTexture(w: number, h: number): string {
@@ -300,26 +341,19 @@ export async function buildTemplate(id: string, input: TemplateInput): Promise<P
   /** A polaroid at (x, y) with a width, a tilt, tape or a pin. */
   const polaroidAt = async (k: number, x: number, y: number, w: number, angle: number, fix: 'tape' | 'pin' | 'none', caption?: string, ink2?: string) => {
     const p = nextPhoto(k)
-    const out = await polaroid(p.src, caption ?? (p.cap || dream(k)), w, ink2)
+    const words = caption ?? (p.cap || dream(k))
+    // drawn larger than shown so it stays sharp when printed; pin and tape are part of the picture, so they move with it
+    const out = await polaroid(p.src, words, 360, ink2, fix)
     const img = await FabricImage.fromURL(out.url)
-    img.set({ left: x - 36, top: y - 36, angle })
+    const s = w / 360
+    img.set({ left: x - 36 * s, top: y - 36 * s, scaleX: s, scaleY: s, angle, dt: { kind: 'polaroid', caption: words, fix } satisfies Meta } as never)
     add(img)
-    if (fix === 'pin') {
-      const pin = await FabricImage.fromURL(pinImage())
-      pin.set({ left: x + w / 2 - 26, top: y - 22 })
-      add(pin)
-    } else if (fix === 'tape') {
-      tape(x + w / 2 - 70, y - 20, angle * 0.6 + (k % 2 ? 4 : -5))
-    }
   }
   const hand = (text: string, x: number, y: number, size: number, angle = 0, width = 360, fill = ink) => {
     add(new Textbox(text, { left: x, top: y, width, fontFamily: 'Caveat', fontSize: size, fill, angle, lineHeight: 0.95 }))
   }
   const serif = (text: string, x: number, y: number, size: number, fill = ink) => {
     add(new IText(text, { left: x, top: y, fontFamily: 'Cormorant Garamond', fontStyle: 'italic', fontSize: size, fill }))
-  }
-  const tape = (x: number, y: number, angle: number, color = 'rgba(214,186,140,.82)') => {
-    add(new Textbox(' ', { left: x, top: y, width: 140, fontSize: 30, backgroundColor: color, angle, fill: 'transparent', shadow: { color: 'rgba(0,0,0,.15)', blur: 3, offsetX: 1, offsetY: 2 } as never }))
   }
   const note = (text: string, x: number, y: number, angle: number, color = '#f1dd9a', width = 230) => {
     add(new Textbox(text, { left: x, top: y, width, fontFamily: 'Caveat', fontSize: 44, fill: '#3a2d27', backgroundColor: color, padding: 18, angle, lineHeight: 0.95, shadow: { color: 'rgba(40,25,10,.3)', blur: 8, offsetX: 2, offsetY: 5 } as never }))
@@ -358,34 +392,32 @@ export async function buildTemplate(id: string, input: TemplateInput): Promise<P
     add(new Textbox(input.title, { left: 340, top: 1150, width: 540, fontFamily: 'Caveat', fontSize: 34, fill: '#ffffff', textAlign: 'right', shadow: { color: 'rgba(0,0,0,.5)', blur: 6, offsetX: 0, offsetY: 2 } as never }))
   } else if (id === 'cork') {
     const cork = await FabricImage.fromURL(corkTexture(W, H))
-    cork.set({ selectable: false, evented: false })
+    cork.set({ selectable: false, evented: false, dt: { kind: 'cork' } satisfies Meta } as never)
     add(cork)
-    // a red thread between three pins, laid under the pictures
-    const thread = (x1: number, y1: number, x2: number, y2: number) => c.add(new Line([x1, y1, x2, y2], { stroke: '#a83b34', strokeWidth: 3, strokeLineCap: 'round', shadow: { color: 'rgba(0,0,0,.35)', blur: 4, offsetX: 2, offsetY: 4 } as never, opacity: 0.9 }))
-    thread(215, 168, 480, 142)
-    thread(480, 142, 745, 190)
-    thread(745, 190, 235, 515)
-    // title label
-    add(new Textbox(input.title, { left: 70, top: 52, width: 560, fontFamily: 'Cormorant Garamond', fontStyle: 'italic', fontSize: 48, fill: '#3a2d27', backgroundColor: '#f7f0e2', padding: 16, angle: -1.5, shadow: shadow }))
+    // title label: fits a short title closely, wraps a long one
+    const label = { left: 70, top: 58, fontFamily: 'Cormorant Garamond', fontStyle: 'italic', fontSize: 48, fill: '#3a2d27', backgroundColor: '#f7f0e2', padding: 16, angle: -1.5, shadow } as const
+    add(input.title.length < 34 ? new IText(input.title, label) : new Textbox(input.title, { ...label, fontSize: 38, width: 740 }))
+    // three rows with room between them, so no picture hides another one's words
     const slots: [number, number, number, number, 'pin' | 'tape'][] = [
-      [90, 150, 250, -5, 'pin'],
-      [355, 125, 250, 3, 'pin'],
-      [620, 165, 250, -3, 'pin'],
-      [105, 490, 250, 3, 'pin'],
-      [380, 470, 260, -4, 'tape'],
-      [650, 520, 230, 4, 'pin'],
-      [160, 800, 250, -3, 'tape'],
-      [500, 790, 250, 3, 'pin'],
+      [62, 172, 226, -3, 'pin'],
+      [340, 158, 226, 2, 'tape'],
+      [612, 172, 226, -2, 'pin'],
+      [68, 478, 226, 2, 'tape'],
+      [338, 470, 226, -2, 'pin'],
+      [614, 482, 226, 3, 'pin'],
+      [190, 782, 226, -2, 'pin'],
+      [484, 780, 226, 2, 'tape'],
     ]
-    const count = 8
-    for (let k = 0; k < count; k++) await polaroidAt(k, slots[k][0], slots[k][1], slots[k][2], slots[k][3], slots[k][4])
-    const words = [...dreams, ...(input.notes ?? [])]
+    // each wish is written once: under a picture, or on a note if the pictures already have words
+    const left = [...dreams]
+    for (let k = 0; k < slots.length; k++) await polaroidAt(k, ...slots[k], input.captions?.[k] || left.shift() || '')
+    const words = [...left, ...(input.notes ?? []), 'one small step, every day', 'start where you are', 'it is on its way']
     const spots: [number, number, number, string][] = [
-      [55, 1050, -3, '#f1dd9a'],
-      [330, 1085, 2, '#efc3bb'],
-      [600, 1050, -2, '#c9d6bd'],
+      [58, 1076, -2, '#f1dd9a'],
+      [340, 1080, 1.5, '#efc3bb'],
+      [614, 1074, -1.5, '#c9d6bd'],
     ]
-    spots.forEach(([x, y, a, col], k) => note(words[k % words.length], x, y, a, col, 220))
+    spots.forEach(([x, y, a, col], k) => add(new Textbox(words[k], { left: x, top: y, width: 226, fontFamily: 'Caveat', fontSize: words[k].length > 34 ? 28 : 36, fill: '#3a2d27', backgroundColor: col, textAlign: 'center', padding: 18, angle: a, lineHeight: 0.95, shadow: { color: 'rgba(40,25,10,.3)', blur: 8, offsetX: 2, offsetY: 5 } as never })))
   } else if (id === 'golden') {
     serif(input.title, 70, 60, 74)
     hand('pinned on a December night', 76, 150, 52, -1.5, 760, '#b47b74')
