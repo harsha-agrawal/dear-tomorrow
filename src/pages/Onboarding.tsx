@@ -334,9 +334,6 @@ function YearStep(props: { who: string; body: string; openOn: string; dreams: st
   const left = total - day
   return (
     <>
-      <h1 className="display page-title">This is what happens to your letter.</h1>
-      <p className="lede">Drag through the year. On {longDate(parseDayKey(openOn))} it opens, and these are the things waiting for you.</p>
-
       <div className="yr-bar">
         <label htmlFor="yr" className="sr-only">Days from today</label>
         <input id="yr" type="range" min={0} max={total} value={day} onChange={(e) => { setPlaying(false); setDay(Number(e.target.value)) }} aria-valuetext={longDate(when)} />

@@ -102,7 +102,7 @@ export default function Room() {
         {!(profile.name === 'Harsha' && wroteToday && streak <= 1) && (
         <div className="pic-note" style={pct(210, 120, 530, 135)}>
           <p className="hand pic-note-1">
-            {greeting(hour)}, {profile.name}.
+            {greeting(hour)}, {profile.name.charAt(0).toUpperCase() + profile.name.slice(1)}.
           </p>
           <p className="pic-note-2">
             {wroteToday ? (streak > 1 ? `Today's page is saved. ${streak} days in a row.` : "Today's page is saved.") : diary.length ? 'Your diary is open. What will you write today?' : 'Your diary is waiting on the desk.'}

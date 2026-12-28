@@ -103,15 +103,9 @@ export default function RecapPage() {
 
   return (
     <Page>
-      <p className="eyebrow">{r.example ? 'An example year, not your data' : 'Your year so far'}</p>
-      <h1 className="display page-title">{r.example ? `One year from now, ${who}.` : `${who}, your year.`}</h1>
-      <p className="lede">{longDate(parseDayKey(r.from))} to {longDate(parseDayKey(r.to))}. Counted only from what is saved on this device.</p>
-      <div className="chips" role="radiogroup" aria-label="Which year">
-        <button role="radio" aria-checked={!example} className={'chip' + (!example ? ' on' : '')} onClick={() => setExample(false)}>My year so far</button>
-        <button role="radio" aria-checked={example} className={'chip' + (example ? ' on' : '')} onClick={() => setExample(true)}>Preview: a year from now</button>
-      </div>
+      <h1 className="display page-title">{who}, your year.</h1>
       {r.example && <p className="note">These numbers are made up to show what this page becomes after a year of use. They are not yours and nothing here is saved.</p>}
-      {thin && <p className="note">Not much to count yet. Write a diary page or seal a letter and it will show here. Try “Preview: a year from now” to see where this is going.</p>}
+      {thin && <p className="note">Not much to count yet. Write a diary page or seal a letter and it will show here.</p>}
 
       <section className="scrap paper recap-months" aria-label="Active days each month">
         <h2 className="eyebrow">Days you showed up, by month</h2>

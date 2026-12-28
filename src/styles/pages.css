@@ -439,9 +439,9 @@ html[data-reduce='true'] .steam { animation: none; }
 .pic-live { position: absolute; z-index: 4; overflow: hidden; background: #1c2b45; }
 .pic-live .win-canvas { width: 100%; height: 100%; display: block; }
 .pic-thumb { width: 100%; height: 100%; object-fit: cover; border: 0; display: block; }
-.pic-note { position: absolute; z-index: 6; display: grid; place-content: center; text-align: center; padding: 0 6%; background: #ead8b8; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); transform: rotate(-1deg); pointer-events: none; }
-.pic-note-1 { margin: 0; font-size: clamp(1.3rem, 7.4vw, 2.2rem); line-height: 1; color: #3a2c1c; }
-.pic-note-2 { margin: 0.2rem 0 0; font-family: var(--f-hand); font-size: clamp(0.8rem, 4vw, 1.3rem); color: #9a5a52; }
+.pic-note { container-type: inline-size; overflow: hidden; position: absolute; z-index: 6; display: grid; place-content: center; text-align: center; padding: 0 6%; background: #ead8b8; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); transform: rotate(-1deg); pointer-events: none; }
+.pic-note-1 { margin: 0; font-size: 8.6cqw; line-height: 1.05; white-space: nowrap; color: #3a2c1c; }
+.pic-note-2 { margin: 1cqw 0 0; font-family: var(--f-hand); font-size: 5.2cqw; line-height: 1.1; color: #9a5a52; }
 .pic-plate { position: absolute; z-index: 7; }
 .pic-plate .house-plate { position: absolute; inset: 0; left: 0; bottom: 0; top: 0; width: 100%; transform: none; display: grid; align-content: center; border-radius: 22px; }
 .pic-plate .house-plate.ghost { opacity: 0; cursor: pointer; }
@@ -451,7 +451,6 @@ html[data-reduce='true'] .steam { animation: none; }
 .pic-top { height: 6.4%; }
 .pic-bg { display: none; }
 @media (min-aspect-ratio: 9/16) { .pic-bg { display: block; } }
-.pic-note-2 { font-size: clamp(0.7rem, 3.3vw, 1.1rem); }
 .pic-top { height: 7%; background: linear-gradient(#13151e 88%, rgba(19, 21, 30, 0)); }
 
 /* The Foggy Window: readable on the dark page */

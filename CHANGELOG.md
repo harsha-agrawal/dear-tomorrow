@@ -3,6 +3,7 @@
 All notable changes are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## Unreleased (room update)
+- Removed the explainer copy on the year slider, and the "example year" toggle on the recap page. Fixed the home greeting note overflowing on narrow screens.
 - Cloud save (optional, free tier): email and password sign-in and one private snapshot per person, merged across devices. Off unless the site is built with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Tested against a mock, not a live project. Not end-to-end encrypted; the sign-up box says so.
 - Vision board: a Collage template (edge-to-edge photos, big next-year number, paper snippets, flowers), and "Import from my gallery" to bring in a finished board picture. Both stay on this device.
 - Room is the mockup picture with hotspots; house colour tints it; a short original sample song can be added from "Make it yours".
