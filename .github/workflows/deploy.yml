@@ -27,7 +27,7 @@ jobs:
       - name: Check for Cloudflare secrets
         if: env.CF_TOKEN == ''
         run: echo "CLOUDFLARE_API_TOKEN is not set, so nothing was deployed. See docs/DEPLOY.md."
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: env.CF_TOKEN != ''
       - uses: actions/setup-node@v4
         if: env.CF_TOKEN != ''
