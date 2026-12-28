@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 import { Invite, Page } from '../components/Shell'
 import { useApp } from '../lib/app'
 import { removeSong } from '../lib/song'
-import { dbClear, exportAll, importAll, isPersistent, requestPersistence, storageEstimate, STORES, validateBackup } from '../lib/db'
+import { eraseDevice, exportAll, importAll, isPersistent, requestPersistence, storageEstimate, validateBackup } from '../lib/db'
 import { downloadBlob } from '../lib/image'
 import { useSyncExternalStore } from 'react'
-import { cloudConfigured, deleteAccount, deleteCloudCopy, getSession, onSession, signIn, signOut, signUp } from '../lib/cloud'
+import { cloudConfigured, deleteAccount, deleteCloudCopy, endRecovery, finishReset, getRecovery, getSession, onSession, requestReset, signIn, signOut, signUp } from '../lib/cloud'
 import { syncNow, useSyncState } from '../lib/sync'
 
 const mb = (n: number) => (n / 1048576).toFixed(1) + ' MB'
@@ -36,8 +36,8 @@ export default function Account() {
     }
   }
   const wipe = async () => {
-    for (const s of STORES) await dbClear(s)
     await removeSong()
+    await eraseDevice()
     setConfirm(false)
     toast('Everything on this device was erased.')
   }
@@ -111,6 +111,7 @@ export default function Account() {
 function CloudSave() {
   const { toast } = useApp()
   const session = useSyncExternalStore(onSession, getSession)
+  const recovery = useSyncExternalStore(onSession, getRecovery)
   const sync = useSyncState()
   const [email, setEmail] = useState('')
   const [pw, setPw] = useState('')
@@ -151,6 +152,12 @@ function CloudSave() {
     setBusy(false)
   }
 
+  const forgot = async () => {
+    setErr(null)
+    if (!/^\S+@\S+\.\S+$/.test(email)) return setErr('Type your email above first, then press this again.')
+    await run(() => requestReset(email.trim()), 'If that email has an account, a reset link is on its way.')
+  }
+
   const run = async (f: () => Promise<void>, ok: string) => {
     setBusy(true)
     setErr(null)
@@ -167,7 +174,20 @@ function CloudSave() {
   return (
     <section className="paper acct">
       <h2 className="serif">Cloud save</h2>
-      {session ? (
+      {recovery && 'error' in recovery && <p className="note hp-err" role="alert">{recovery.error}</p>}
+      {recovery && !('error' in recovery) ? (
+        <form onSubmit={(e) => { e.preventDefault(); if (pw.length < 8) return setErr('Please use a password of at least 8 characters.'); void run(() => finishReset(pw), 'Password changed. You are signed in.').then(() => setPw('')) }}>
+          <p>Choose a new password for <b>{recovery.email || 'your account'}</b>. Your other devices will need to sign in again.</p>
+          <input type="email" autoComplete="username" value={recovery.email} readOnly hidden />
+          <label className="field-label" htmlFor="cl-new">New password (8 or more characters)</label>
+          <input id="cl-new" className="field field-sans" type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} />
+          {err && <p className="note hp-err" role="alert">{err}</p>}
+          <div className="row" style={{ marginTop: '0.6rem' }}>
+            <button className="btn rose" type="submit" disabled={busy}>Save new password</button>
+            <button className="btn quiet" type="button" disabled={busy} onClick={() => { setPw(''); setErr(null); endRecovery() }}>Never mind</button>
+          </div>
+        </form>
+      ) : session ? (
         <>
           <p>Signed in as <b>{session.user.email}</b>. Your diary, letters, boards, photos and house settings are kept in a private copy you can open on another phone.</p>
           <p className="note" role="status">
@@ -213,11 +233,12 @@ function CloudSave() {
             <div className="row" style={{ marginTop: '0.6rem' }}>
               <button className="btn rose" type="submit" disabled={busy}>Sign in</button>
               <button className="btn line" type="button" disabled={busy} onClick={() => void go('up')}>Create account</button>
+              <button className="btn quiet small" type="button" disabled={busy} onClick={() => void forgot()}>Forgot your password?</button>
             </div>
           </form>
         </>
       )}
-      {session && err && <p className="note hp-err" role="alert">{err}</p>}
+      {session && !recovery && err && <p className="note hp-err" role="alert">{err}</p>}
     </section>
   )
 }

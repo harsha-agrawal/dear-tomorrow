@@ -3,13 +3,13 @@
  * If IndexedDB is unavailable (some private windows), it falls back to memory and says so.
  */
 import { useCallback, useEffect, useState } from 'react'
+import { forgetOthers, localDbName } from './owner'
 
 export const STORES = ['profile', 'settings', 'boards', 'memories', 'diary', 'intentions', 'letters', 'postcards', 'receipts', 'lanterns', 'activity', 'media'] as const
 /** Stores that go into a backup file. Media holds the person's own audio file and stays on this device. */
 export const BACKUP_STORES = STORES.filter((s) => s !== 'media')
 export type StoreName = (typeof STORES)[number]
 
-const DB_NAME = 'dear-tomorrow'
 const DB_VERSION = 2
 
 let dbPromise: Promise<IDBDatabase | null> | null = null
@@ -24,7 +24,7 @@ function open(): Promise<IDBDatabase | null> {
   dbPromise = new Promise((resolve) => {
     try {
       if (typeof indexedDB === 'undefined') throw new Error('no idb')
-      const req = indexedDB.open(DB_NAME, DB_VERSION)
+      const req = indexedDB.open(localDbName(), DB_VERSION)
       req.onupgradeneeded = () => {
         const db = req.result
         for (const s of STORES) if (!db.objectStoreNames.contains(s)) db.createObjectStore(s, { keyPath: 'id' })
@@ -108,6 +108,12 @@ export async function dbClear(store: StoreName): Promise<void> {
   if (!db) mem(store).clear()
   else await wrap(db.transaction(store, 'readwrite').objectStore(store).clear())
   emit(store)
+}
+
+/** Erases everything on this browser, including the separate databases of other accounts that signed in here. */
+export async function eraseDevice(): Promise<void> {
+  for (const s of STORES) await dbClear(s)
+  if (typeof indexedDB !== 'undefined') for (const name of forgetOthers()) indexedDB.deleteDatabase(name)
 }
 
 export function subscribe(store: StoreName, l: Listener): () => void {

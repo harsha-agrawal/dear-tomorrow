@@ -18,7 +18,7 @@ Landing and envelope sequence, onboarding, the Someday Room, Foggy Window, Recei
 
 These exist as schema or design only. The interface does not offer them, and nothing claims they work:
 
-- Cloud save (`supabase/migrations/0004_sync.sql`, wired to the Backup and privacy page): tested against a mock only, not a live Supabase project. Public wishes and server-sealed letters (0001 to 0003) are not connected.
+- Cloud save (`supabase/migrations/0004_sync.sql`, wired to the Backup and privacy page): tested against a live Supabase project, including two accounts sharing one browser (each gets its own local database) and choosing a new password from a reset link. Reset emails need custom SMTP. Public wishes and server-sealed letters (0001 to 0003) are not connected.
 - Server-enforced letter sealing (`open_letter()` in `0002_rls.sql`)
 - A public shared wish sky, reactions, reporting and the moderator tools
 - Parallel Lives, life credits, weekly scrapbooks, Life Wrapped

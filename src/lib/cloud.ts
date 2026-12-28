@@ -4,6 +4,8 @@
  * What the anon key can reach is decided by row-level security in supabase/migrations/0004_sync.sql.
  * Nothing here runs unless both variables were set when the site was built.
  */
+import { claimLocal } from './owner'
+
 const BASE = ((import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? '').replace(/\/+$/, '')
 const KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ?? ''
 
@@ -29,6 +31,8 @@ function read(): Session | null {
   }
 }
 let session: Session | null = read()
+// Runs before any page opens the local database, so a returning person always gets their own.
+if (session) claimLocal(session.user)
 
 function setSession(s: Session | null) {
   session = s
@@ -39,6 +43,15 @@ function setSession(s: Session | null) {
     /* the session then lasts only until the tab closes */
   }
   subs.forEach((f) => f())
+}
+
+/** Starts a new sign-in. If this tab is showing another account's things, it restarts on the right ones instead. */
+async function begin(s: Session): Promise<void> {
+  if (claimLocal(s.user) === 'ready') return setSession(s)
+  localStorage.setItem(SKEY, JSON.stringify(s))
+  localStorage.removeItem('dt-last-sync')
+  location.reload()
+  return new Promise(() => undefined)
 }
 
 export function getSession() {
@@ -79,6 +92,7 @@ async function fail(res: Response): Promise<never> {
     /* no body */
   }
   if (res.status === 400 && /invalid login/i.test(msg)) msg = 'That email and password do not match.'
+  if (/not authorized/i.test(msg) && /email/i.test(msg)) msg = 'This site cannot send email to that address yet. Please contact whoever runs it.'
   if (res.status === 429) msg = 'Too many tries. Please wait a little and try again.'
   throw new CloudError(msg || `The cloud said no (${res.status}).`, res.status)
 }
@@ -94,7 +108,7 @@ export async function signUp(email: string, password: string): Promise<'signed-i
   if (!res.ok) return fail(res)
   const s = toSession(await res.json())
   if (!s) return 'confirm'
-  setSession(s)
+  await begin(s)
   return 'signed-in'
 }
 
@@ -103,7 +117,7 @@ export async function signIn(email: string, password: string): Promise<void> {
   if (!res.ok) return fail(res)
   const s = toSession(await res.json())
   if (!s) throw new CloudError('The cloud sent back something unexpected.')
-  setSession(s)
+  await begin(s)
 }
 
 export async function signOut(): Promise<void> {
@@ -127,6 +141,59 @@ async function fresh(): Promise<Session> {
   if (!n) throw new CloudError('Your sign-in expired. Please sign in again.', 401)
   setSession(n)
   return n
+}
+
+/* ---------------- forgotten password ---------------- */
+
+export type Recovery = { access_token: string; refresh_token: string; expires_in: number; email: string } | { error: string }
+
+/** The reset link in the email comes back to this site with a short-lived sign-in after the #. Read it once and remove it from the address bar. */
+function takeRecovery(): Recovery | null {
+  if (!cloudConfigured || typeof location === 'undefined') return null
+  const h = new URLSearchParams(location.hash.replace(/^#\/?/, ''))
+  const access_token = h.get('access_token')
+  const refresh_token = h.get('refresh_token')
+  const isReset = h.get('type') === 'recovery' && access_token && refresh_token
+  if (!isReset && !h.get('error_code')) return null
+  history.replaceState(null, '', import.meta.env.VITE_HASH_ROUTER ? location.pathname + '#/account' : '/account')
+  if (!isReset) return { error: 'That reset link has expired or was already used. Ask for a new one below.' }
+  let email = ''
+  try {
+    const part = access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    email = (JSON.parse(atob(part)) as { email?: string }).email ?? ''
+  } catch {
+    /* only used to show whose password is changing */
+  }
+  return { access_token, refresh_token, expires_in: Number(h.get('expires_in')) || 3600, email }
+}
+let recovery = takeRecovery()
+
+export function getRecovery() {
+  return recovery
+}
+export function endRecovery() {
+  recovery = null
+  subs.forEach((f) => f())
+}
+
+export async function requestReset(email: string): Promise<void> {
+  const back = location.origin + (import.meta.env.VITE_HASH_ROUTER ? location.pathname : '/account')
+  const res = await call(`/auth/v1/recover?redirect_to=${encodeURIComponent(back)}`, { method: 'POST', body: JSON.stringify({ email }) })
+  if (!res.ok) return fail(res)
+}
+
+/** Sets the new password, signs other devices out, and signs in here. */
+export async function finishReset(password: string): Promise<void> {
+  const r = recovery
+  if (!r || 'error' in r) throw new CloudError('Please open the link in your reset email again.')
+  const res = await call('/auth/v1/user', { method: 'PUT', token: r.access_token, body: JSON.stringify({ password }) })
+  if (res.status === 401 || res.status === 403) throw new CloudError('That reset link has expired. Please ask for a new one.', res.status)
+  if (!res.ok) return fail(res)
+  const s = toSession({ ...r, user: (await res.json()) as { id: string; email?: string } })
+  if (!s) throw new CloudError('The cloud sent back something unexpected.')
+  await call('/auth/v1/logout?scope=others', { method: 'POST', token: r.access_token }).catch(() => undefined)
+  endRecovery()
+  await begin(s)
 }
 
 export const MAX_SNAPSHOT_BYTES = 4 * 1024 * 1024

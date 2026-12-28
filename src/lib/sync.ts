@@ -9,6 +9,7 @@
  */
 import { useSyncExternalStore } from 'react'
 import { BACKUP_STORES, dbGet, dbPut, exportAll, subscribe, validateBackup, type Backup, type StoreName } from './db'
+import { ownsLocal } from './owner'
 import { MAX_SNAPSHOT_BYTES, cloudConfigured, getSession, pullSnapshot, pushSnapshot, CloudError } from './cloud'
 
 export const SYNC_STORES: StoreName[] = BACKUP_STORES.filter((s) => s !== 'settings')
@@ -75,7 +76,8 @@ let applying = false
 
 /** Pull, merge, push. Safe to call often; overlapping calls share one run. */
 export function syncNow(): Promise<void> {
-  if (!cloudConfigured || !getSession()) return Promise.resolve()
+  const s = getSession()
+  if (!cloudConfigured || !s || !ownsLocal(s.user)) return Promise.resolve()
   if (running) return running
   running = (async () => {
     set({ status: 'syncing', error: null })
