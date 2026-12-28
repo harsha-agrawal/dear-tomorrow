@@ -97,7 +97,7 @@ export default function Radio() {
     <Page>
       <p className="eyebrow">Tomorrow FM</p>
       <h1 className="display page-title">A radio that plays the room you want.</h1>
-      <p className="lede">Soft sounds, made live in your browser. No tracks, no streaming, no data. It stays silent until you switch it on. You can also ask your host to say a few words.</p>
+      <p className="lede">Soft sounds and slow music, made live in your browser. No tracks, no streaming, no data. It stays silent until you switch it on. You can also ask your host to say a few words.</p>
 
       <div className="radio-box paper">
         <div className="row" style={{ alignItems: 'center' }}>

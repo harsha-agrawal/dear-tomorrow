@@ -4,6 +4,7 @@
  * Audio only starts from a user gesture (see pages/Radio.tsx).
  */
 export const LAYERS = [
+  { id: 'music', label: 'Soft music' },
   { id: 'rain', label: 'Rain on glass' },
   { id: 'ocean', label: 'Distant ocean' },
   { id: 'fire', label: 'Fireplace' },
@@ -15,15 +16,31 @@ export type LayerId = (typeof LAYERS)[number]['id']
 export type Levels = Record<LayerId, number>
 
 export const STATIONS: { id: string; name: string; note: string; levels: Partial<Levels> }[] = [
+  { id: 'music', name: 'Soft Music', note: 'slow piano, warm chords', levels: { music: 0.7 } },
   { id: 'study', name: 'Study Room', note: 'rain and a café', levels: { rain: 0.5, cafe: 0.4 } },
   { id: 'sleep', name: 'Slow Sleep', note: 'ocean, far away', levels: { ocean: 0.6, rain: 0.15 } },
   { id: 'morning', name: 'First Light', note: 'forest and a kettle of quiet', levels: { forest: 0.6 } },
   { id: 'night', name: 'Night Train', note: 'rails and fire', levels: { train: 0.5, fire: 0.3 } },
 ]
 
-export const ZERO: Levels = { rain: 0, ocean: 0, fire: 0, cafe: 0, train: 0, forest: 0 }
+export const ZERO: Levels = { music: 0, rain: 0, ocean: 0, fire: 0, cafe: 0, train: 0, forest: 0 }
 
 type Ctx = AudioContext
+
+/** The music: eight slow bars that go round. Notes are MIDI numbers (60 is middle C). The tune is made up as it plays. */
+const BAR = 5.6 // seconds
+const CHORDS = [
+  [36, 52, 55, 59, 62], // Cmaj9
+  [33, 52, 55, 60, 64], // Am7
+  [29, 53, 57, 60, 64], // Fmaj7
+  [31, 50, 55, 59, 62], // G
+  [28, 52, 55, 59, 64], // Em7
+  [33, 52, 57, 60, 64], // Am
+  [38, 53, 57, 60, 65], // Dm7
+  [31, 53, 57, 60, 62], // Gsus
+]
+const TUNE = [67, 69, 72, 74, 76, 79, 81] // C pentatonic: every note sits well on every chord above
+const hz = (midi: number) => 440 * Math.pow(2, (midi - 69) / 12)
 
 function noiseBuffer(ctx: Ctx, kind: 'white' | 'brown' | 'pink', seconds = 4): AudioBuffer {
   const buf = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate)
@@ -80,6 +97,10 @@ export class Mixer {
   private master!: GainNode
   private gains = {} as Record<LayerId, GainNode>
   private timers: number[] = []
+  private bar = 0
+  private nextBar = 0
+  private at = 3 // where the tune is in TUNE
+  private musicIn!: GainNode
   private levels: Levels = { ...ZERO }
   private sources: AudioScheduledSourceNode[] = []
 
@@ -139,6 +160,21 @@ export class Mixer {
       o.connect(g).connect(target)
       o.start()
       this.sources.push(o)
+    }
+    // music: notes go in dry, plus a soft echo that makes the room feel bigger
+    {
+      this.musicIn = ctx.createGain()
+      this.musicIn.gain.value = 1.7
+      const soft = f('lowpass', 1900, 0.4)
+      const echo = ctx.createDelay(2)
+      echo.delayTime.value = 0.52
+      const back = ctx.createGain()
+      back.gain.value = 0.38
+      const wet = ctx.createGain()
+      wet.gain.value = 0.35
+      this.musicIn.connect(soft).connect(this.gains.music)
+      soft.connect(echo).connect(wet).connect(this.gains.music)
+      echo.connect(back).connect(echo)
     }
     // rain: a low, soft wash that comes and goes; the drops are scheduled below. Bright noise here sounds like static.
     {
@@ -214,7 +250,60 @@ export class Mixer {
     this.timers.push(window.setTimeout(loop, min))
   }
 
+  private note(midi: number, t: number, dur: number, vol: number, kind: 'pad' | 'piano') {
+    const ctx = this.ctx!
+    const g = ctx.createGain()
+    const rise = kind === 'pad' ? 1.6 : 0.012
+    g.gain.setValueAtTime(0, t)
+    g.gain.linearRampToValueAtTime(vol, t + rise)
+    if (kind === 'pad') {
+      g.gain.setValueAtTime(vol, t + dur - 2)
+      g.gain.linearRampToValueAtTime(0, t + dur)
+    } else g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+    g.connect(this.musicIn)
+    // piano: a sine with a quiet octave above. pad: two triangles a hair apart, which gives a slow shimmer
+    const parts: [number, number, OscillatorType][] = kind === 'pad' ? [[1, 0.5, 'triangle'], [1.003, 0.5, 'triangle']] : [[1, 1, 'sine'], [2, 0.18, 'sine']]
+    for (const [mul, share, type] of parts) {
+      const o = ctx.createOscillator()
+      const p = ctx.createGain()
+      o.type = type
+      o.frequency.value = hz(midi) * mul
+      p.gain.value = share
+      o.connect(p).connect(g)
+      o.start(t)
+      o.stop(t + dur + 0.05)
+    }
+  }
+
+  /** Writes the next bar a little ahead of time, so a busy page or a hidden tab does not make the music stumble. */
+  private play() {
+    const now = this.ctx!.currentTime
+    if (this.levels.music <= 0.02) {
+      this.nextBar = 0
+      return
+    }
+    if (this.nextBar < now) this.nextBar = now + 0.1
+    while (this.nextBar < now + 2.5) {
+      const t = this.nextBar
+      const [bass, ...chord] = CHORDS[this.bar % CHORDS.length]
+      this.note(bass + 12, t, BAR + 1.5, 0.1, 'pad')
+      chord.forEach((n) => this.note(n, t, BAR + 1.5, 0.055, 'pad'))
+      // the chord again, rolled gently on the piano
+      chord.forEach((n, i) => this.note(n, t + 0.05 + i * 0.13, 3.6, 0.09, 'piano'))
+      // the tune: steps to a neighbouring note, often resting
+      for (let beat = 2; beat < 8; beat++) {
+        if (Math.random() < 0.5) continue
+        const step = Math.floor(Math.random() * 5) - 2
+        this.at = Math.max(0, Math.min(TUNE.length - 1, this.at + step))
+        this.note(TUNE[this.at], t + (beat * BAR) / 8 + Math.random() * 0.03, 3, 0.11 + Math.random() * 0.05, 'piano')
+      }
+      this.bar++
+      this.nextBar += BAR
+    }
+  }
+
   private schedule() {
+    this.every(() => this.play(), 300, 300)
     // single raindrops: short, round and quiet
     this.every(() => {
       if (this.levels.rain > 0.02) {
