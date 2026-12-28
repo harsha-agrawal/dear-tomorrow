@@ -108,7 +108,7 @@ export default function Account() {
   )
 }
 
-function CloudSave() {
+export function CloudSave() {
   const { toast } = useApp()
   const session = useSyncExternalStore(onSession, getSession)
   const recovery = useSyncExternalStore(onSession, getRecovery)

@@ -18,6 +18,7 @@ const Calendar = lazy(() => import('./pages/Calendar'))
 const Sky = lazy(() => import('./pages/Sky'))
 const Archive = lazy(() => import('./pages/Archive'))
 const Account = lazy(() => import('./pages/Account'))
+const Login = lazy(() => import('./pages/Login'))
 const Magic = lazy(() => import('./pages/Magic'))
 const Recap = lazy(() => import('./pages/Recap'))
 const Gift = lazy(() => import('./pages/Gift'))
@@ -72,6 +73,7 @@ export default function App() {
             <Route path="/sky" element={<Sky />} />
             <Route path="/archive" element={<Archive />} />
             <Route path="/account" element={<Account />} />
+            <Route path="/login" element={<Login />} />
             <Route path="/behind-the-magic" element={<Magic />} />
             <Route path="/community" element={<Community />} />
             <Route path="*" element={<NotFound />} />

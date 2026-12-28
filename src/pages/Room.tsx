@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useSyncExternalStore } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import SceneCanvas from '../components/SceneCanvas'
 import WindowView, { useView } from '../components/WindowView'
@@ -24,7 +24,20 @@ const HELP = [
   { to: '/recap', title: 'Your year', text: 'The calendar. What you wrote, how you felt, and a look a year ahead.' },
 ]
 
+// The picture is tall. On a laptop it is cropped to the window and desk, and the greeting, nameplate and links move to a panel beside it.
+const WIDE = '(min-width: 900px) and (min-aspect-ratio: 1/1)'
+const useWide = () =>
+  useSyncExternalStore(
+    (f) => {
+      const mq = matchMedia(WIDE)
+      mq.addEventListener('change', f)
+      return () => mq.removeEventListener('change', f)
+    },
+    () => matchMedia(WIDE).matches,
+  )
+
 export default function Room() {
+  const wide = useWide()
   const { profile, ready, atmos, hour, reduced } = useApp()
   const { items: marks } = useStore<ActivityMark>('activity')
   const { items: letters } = useStore<Letter>('letters')
@@ -69,8 +82,19 @@ export default function Room() {
   const pct = (x: number, y: number, w: number, h: number): React.CSSProperties => ({ left: `${(x / 941) * 100}%`, top: `${(y / 1672) * 100}%`, width: `${(w / 941) * 100}%`, height: `${(h / 1672) * 100}%` })
   const customPlate = !!(profile.houseName || profile.motto || (profile.song && (profile.song.title || profile.song.hasFile)))
   const customView = !!(profile.view && (profile.view.place || profile.view.time || profile.view.weather))
+  // The picture has the author's own greeting and nameplate painted in. Everyone else gets real ones on top.
+  const note = (
+    <>
+      <p className="hand pic-note-1">
+        {greeting(hour)}, {profile.name.charAt(0).toUpperCase() + profile.name.slice(1)}.
+      </p>
+      <p className="pic-note-2">
+        {wroteToday ? (streak > 1 ? `Today's page is saved. ${streak} days in a row.` : "Today's page is saved.") : diary.length ? 'Your diary is open. What will you write today?' : 'Your diary is waiting on the desk.'}
+      </p>
+    </>
+  )
   return (
-    <main className="room pic" data-night={night}>
+    <main className={'room pic' + (wide ? ' wide' : '')} data-night={night}>
       <img className="pic-bg" src={roomImg} alt="" aria-hidden="true" />
       <TopBar onDark />
       <div className="room-stage pic-stage">
@@ -99,21 +123,27 @@ export default function Room() {
         <Link to="/post-office" className={'spot' + (ready2open ? ' has-news' : '')} style={pct(650, 1165, 285, 125)} aria-label={ready2open ? 'A letter is ready to open' : 'Letters to future me'} />
         <button type="button" className="spot spot-btn" style={pct(770, 1552, 138, 66)} onClick={() => setHelp((h) => !h)} aria-expanded={help} aria-label="Help" />
 
-        {!(profile.name === 'Harsha' && wroteToday && streak <= 1) && (
-        <div className="pic-note" style={pct(210, 120, 530, 135)}>
-          <p className="hand pic-note-1">
-            {greeting(hour)}, {profile.name.charAt(0).toUpperCase() + profile.name.slice(1)}.
-          </p>
-          <p className="pic-note-2">
-            {wroteToday ? (streak > 1 ? `Today's page is saved. ${streak} days in a row.` : "Today's page is saved.") : diary.length ? 'Your diary is open. What will you write today?' : 'Your diary is waiting on the desk.'}
-          </p>
-        </div>
+        {!wide && !(profile.name === 'Harsha' && wroteToday && streak <= 1) && (
+          <div className="pic-note" style={pct(210, 120, 530, 135)}>{note}</div>
         )}
 
-        <div className="pic-plate" style={pct(215, 290, 530, 105)}>
-          <HousePlate ghost={!customPlate} />
-        </div>
+        {!wide && (
+          <div className="pic-plate" style={pct(215, 290, 530, 105)}>
+            <HousePlate ghost={!customPlate && profile.name === 'Harsha'} />
+          </div>
+        )}
       </div>
+      {wide && (
+        <div className="room-side">
+          <div className="pic-note">{note}</div>
+          <HousePlate />
+          <nav className="side-links paper" aria-label="In this room">
+            {HELP.filter((h) => h.to !== '/room').map((h) => (
+              <Link key={h.to} to={h.to} title={h.text}>{h.title}</Link>
+            ))}
+          </nav>
+        </div>
+      )}
       {help && (
         <nav className="help-card paper" aria-label="What you can do">
           {HELP.map((h) => (

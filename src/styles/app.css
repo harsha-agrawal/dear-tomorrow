@@ -598,3 +598,8 @@ html[data-reduce='true'] *::after {
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
 }
+
+.topbar-end { display: inline-flex; align-items: center; gap: 0.9rem; }
+.signin-link { text-decoration: none; white-space: nowrap; }
+.signin-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 420px) { .topbar-end { gap: 0.2rem; } .topbar-end .menu-btn { letter-spacing: 0.1em; } .topbar .brand { font-size: 1.2rem; } }

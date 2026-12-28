@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { gsap } from 'gsap'
 import SceneCanvas from '../components/SceneCanvas'
 import SiteLinks from '../components/SiteLinks'
+import { cloudConfigured, getSession } from '../lib/cloud'
 import { Postmark, Stamp, WaxSeal } from '../components/ornaments'
 import { useApp } from '../lib/app'
 import { shortDateUpper } from '../lib/dates'
@@ -137,6 +138,12 @@ export default function Landing() {
       </div>
 
       <div className="l-veil" ref={veil} />
+
+      {cloudConfigured && (
+        <button className="btn quiet l-signin" onClick={() => nav('/login')}>
+          {getSession() ? 'Your account' : 'Sign in'}
+        </button>
+      )}
 
       <div className="l-copy" ref={copy}>
         <h1 className="display">

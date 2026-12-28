@@ -268,3 +268,5 @@ html[data-atmos='blue'] .landing, html[data-atmos='midnight'] .landing { color: 
   .l-copy h1 { font-size: 2.2rem; }
 }
 html[data-reduce='true'] .l-mote, html[data-reduce='true'] .env-seal { animation: none; }
+
+.l-signin { position: absolute; z-index: 9; top: calc(env(safe-area-inset-top, 0px) + 0.8rem); right: 1.1rem; }

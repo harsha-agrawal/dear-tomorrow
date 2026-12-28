@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useApp } from '../lib/app'
+import { cloudConfigured, getSession, onSession } from '../lib/cloud'
 import { BrandMark } from './ornaments'
 import SiteLinks from './SiteLinks'
 
@@ -19,6 +20,7 @@ export function TopBar({ onDark = false }: { onDark?: boolean }) {
   const [open, setOpen] = useState(false)
   const loc = useLocation()
   const btn = useRef<HTMLButtonElement>(null)
+  const signedIn = !!useSyncExternalStore(onSession, getSession)
   useEffect(() => {
     setOpen(false)
   }, [loc.pathname])
@@ -40,10 +42,13 @@ export function TopBar({ onDark = false }: { onDark?: boolean }) {
           <BrandMark />
           Dear Tomorrow
         </Link>
-        <button ref={btn} className="menu-btn" aria-expanded={open} aria-controls="index-card" onClick={() => setOpen((o) => !o)}>
-          <span>Index</span>
-          <span className="menu-lines" aria-hidden="true" />
-        </button>
+        <div className="topbar-end">
+          {cloudConfigured && <Link to="/login" className="menu-btn signin-link">{signedIn ? 'Account' : 'Sign in'}</Link>}
+          <button ref={btn} className="menu-btn" aria-expanded={open} aria-controls="index-card" onClick={() => setOpen((o) => !o)}>
+            <span>Index</span>
+            <span className="menu-lines" aria-hidden="true" />
+          </button>
+        </div>
       </header>
       {open && (
         <>
@@ -52,6 +57,12 @@ export function TopBar({ onDark = false }: { onDark?: boolean }) {
             <p className="eyebrow" style={{ margin: '0 0 0.6rem 0.9rem' }}>
               Index
             </p>
+            {cloudConfigured && (
+              <NavLink to="/login">
+                {signedIn ? 'Your account' : 'Sign in or create account'}
+                <small>{signedIn ? 'saved to the cloud' : 'keep your things on every device'}</small>
+              </NavLink>
+            )}
             {NAV.map((n) => (
               <NavLink key={n.to} to={n.to}>
                 {n.label}
