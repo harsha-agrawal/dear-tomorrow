@@ -14,6 +14,18 @@ import './styles/app.css'
 import './styles/pages.css'
 import App from './App'
 
+// A page file can be missing just after a new version goes out. Reload to get the new version, but never in a loop.
+window.addEventListener('vite:preloadError', (e) => {
+  try {
+    if (Date.now() - Number(sessionStorage.getItem('dt-reload') ?? 0) < 15_000) return
+    sessionStorage.setItem('dt-reload', String(Date.now()))
+  } catch {
+    return
+  }
+  e.preventDefault()
+  location.reload()
+})
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
