@@ -13,6 +13,7 @@ import '@fontsource/special-elite/400.css'
 import './styles/app.css'
 import './styles/pages.css'
 import App from './App'
+import { startAnalytics } from './lib/analytics'
 
 // A page file can be missing just after a new version goes out. Reload to get the new version, but never in a loop.
 window.addEventListener('vite:preloadError', (e) => {
@@ -25,6 +26,8 @@ window.addEventListener('vite:preloadError', (e) => {
   e.preventDefault()
   location.reload()
 })
+
+startAnalytics()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -52,7 +52,7 @@ tests/          Vitest
 
 ## Privacy model
 
-Guest mode stores everything in IndexedDB. No analytics, no third-party requests, fonts bundled. The Foggy Window has no storage code at all. Exports are drawn client-side and handed to the browser's download or share sheet.
+Guest mode stores everything in IndexedDB. No third-party requests unless the site is built with `VITE_CF_ANALYTICS_TOKEN` (cookie-free visit counts, see `lib/analytics.ts`), fonts bundled. The Foggy Window has no storage code at all. Exports are drawn client-side and handed to the browser's download or share sheet.
 
 ## Adding a room theme
 

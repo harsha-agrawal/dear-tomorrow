@@ -42,4 +42,4 @@ All user data lives in the visitor's IndexedDB. Browsers set the quota per origi
 - Photo uploads over 12 MB are refused with a message. Photos are always downscaled and recompressed.
 - Weather quality scales (low/medium/high) and animation stops when the tab is hidden or reduced motion is on.
 - No audio files means no bandwidth cost. Sound is synthesised on the device.
-- There are no paid APIs, no AI calls and no third-party scripts. Content is template-based.
+- There are no paid APIs, no AI calls and no third-party scripts, apart from optional visit counts (Cloudflare Web Analytics, free). Content is template-based.

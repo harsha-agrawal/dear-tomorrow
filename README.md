@@ -13,7 +13,7 @@
   <a href="https://github.com/harsha-agrawal/dear-tomorrow/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/harsha-agrawal/dear-tomorrow/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="License: MIT" src="https://img.shields.io/badge/code-MIT-b47b74">
   <img alt="Cost: zero" src="https://img.shields.io/badge/runs%20for-%240-929c83">
-  <img alt="No tracking" src="https://img.shields.io/badge/analytics-none-3c4a59">
+  <img alt="No cookies" src="https://img.shields.io/badge/tracking%20cookies-none-3c4a59">
 </p>
 
 > **Live demo:** the link above is a placeholder (`LIVE_DEMO_URL`). Replace it with your `*.pages.dev` address after the first deploy. See [docs/DEPLOY.md](docs/DEPLOY.md).
@@ -26,7 +26,7 @@ Most vision boards are a grid of pictures you forget. **Dear Tomorrow** is a sma
 
 It is built around three promises:
 
-1. **Private by default.** There are no accounts, no analytics and no third-party requests. Everything you make stays in your browser. What you write on the Foggy Window is never stored at all.
+1. **Private by default.** You don't need an account, and everything you make stays in your browser unless you sign in to cloud save. The live site counts visits with cookie-free Cloudflare Web Analytics, which never sees what you make. A copy you build yourself has no analytics unless you turn it on. What you write on the Foggy Window is never stored at all.
 2. **Free to run.** A static site on Cloudflare Pages. No paid APIs, no AI calls, no database bill.
 3. **Handmade, not templated.** Paper grain, handwriting, tape, wax seals and postmarks. Every illustration is drawn in code, so there are no photo licences to worry about.
 

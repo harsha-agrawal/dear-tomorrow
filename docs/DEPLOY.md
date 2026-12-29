@@ -47,6 +47,7 @@ Keep `.github/workflows/deploy.yml`, create a Cloudflare API token with the **Cl
 | `VITE_SITE_URL` | No | Public URL, used for share text |
 | `VITE_SUPABASE_URL` | No | Only if you self-host the optional backend |
 | `VITE_SUPABASE_ANON_KEY` | No | Supabase **anon** key. Public by design; protected by row-level security |
+| `VITE_CF_ANALYTICS_TOKEN` | No | Cloudflare Web Analytics site token, for visit counts. Public by design. Leave empty for no analytics |
 | `VITE_HASH_ROUTER` | No | Builds with hash routing for hosts without SPA fallback, or a single-file preview |
 
 All `VITE_` values are baked into the public JavaScript. Never put a secret there.

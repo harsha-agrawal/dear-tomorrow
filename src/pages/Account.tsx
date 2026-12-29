@@ -1,3 +1,4 @@
+import { analyticsOn } from '../lib/analytics'
 import { useEffect, useState } from 'react'
 import { Invite, Page } from '../components/Shell'
 import { useApp } from '../lib/app'
@@ -49,7 +50,7 @@ export default function Account() {
 
       <section className="paper acct">
         <h2 className="serif">Where things live</h2>
-        <p>Everything you make is stored in this browser (IndexedDB) on this device. {cloudConfigured ? 'Nothing is uploaded unless you sign in to cloud save below.' : 'Nothing is uploaded, and there is no account.'} There is no tracking and no analytics.</p>
+        <p>Everything you make is stored in this browser (IndexedDB) on this device. {cloudConfigured ? 'Nothing is uploaded unless you sign in to cloud save below.' : 'Nothing is uploaded, and there is no account.'} {analyticsOn ? 'We count visits with Cloudflare Web Analytics: which page was opened, the country, the type of device and browser, how fast the page loaded, and the site you came from. It uses no cookies and never sees what you write or add.' : 'There is no tracking and no analytics.'}</p>
         {est && <p className="note">Using {mb(est.used)} of about {mb(est.quota)} available. {persist ? 'The browser has agreed to keep it.' : 'The browser may clear it if the device runs low on space.'}</p>}
         {!persist && (
           <button className="btn line small" onClick={() => void requestPersistence().then((ok) => { setPersist(ok); toast(ok ? 'Storage marked as persistent.' : 'The browser declined. Make a backup instead.') })}>Ask the browser to keep my data</button>

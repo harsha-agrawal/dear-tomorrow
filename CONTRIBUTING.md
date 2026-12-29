@@ -35,7 +35,7 @@ npm run typecheck && npm test && npm run build
 1. **Small and focused.** One idea per PR.
 2. **Show it.** Screenshots or a short clip, desktop and phone-width, for any visual change.
 3. **Accessible.** Reachable by keyboard, labelled controls, and `prefers-reduced-motion` respected.
-4. **Private by default.** No analytics, no trackers, no third-party scripts or fonts, no network calls with user content. Writing in the Foggy Window is never stored.
+4. **Private by default.** No new analytics or trackers (the optional cookie-free visit count is the only one), no third-party scripts or fonts, no network calls with user content. Writing in the Foggy Window is never stored.
 5. **Honest.** Do not add a button that does nothing, and do not describe a feature as working if it depends on a service this repo does not set up. Do not add made-up community activity, counts or testimonials.
 6. **Zero cost.** Features must run for free in the browser. Server features must be optional and documented in `docs/LIMITS.md`.
 7. **Licensed.** New images, sounds and fonts must be recorded in `docs/ASSETS.md` with their licence. Your code is contributed under the MIT licence.
